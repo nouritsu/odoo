@@ -4,6 +4,11 @@ from odoo import fields, models
 class ResCompany(models.Model):
     _inherit = 'res.company'
 
+    additional_legal_info = fields.Text(
+        string="Additional Legal Information",
+        help="Legal details your invoices must state, e.g. legal form, registered office, register court and managing directors.\n"
+             "Exported as BT-33 in Factur-X, ZUGFeRD and XRechnung.",
+    )
     routing_scheme = fields.Selection(related='partner_id.routing_scheme', readonly=False)
     routing_endpoint = fields.Char(related='partner_id.routing_endpoint', readonly=False)
     routing_identifier = fields.Char(related='partner_id.routing_identifier', readonly=False)

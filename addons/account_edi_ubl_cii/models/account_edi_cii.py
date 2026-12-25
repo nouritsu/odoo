@@ -497,6 +497,8 @@ class AccountEdiCii(models.AbstractModel):
         if siret := commercial_partner._get_additional_identifier('FR_SIRET'):
             scheme_id = "0002"
             legal_organization_val = siret[:9]
+        elif hrb := commercial_partner._get_additional_identifier('DE_HRB'):
+            legal_organization_val = hrb
         supplier_vat = invoice.fiscal_position_id.foreign_vat or commercial_partner.vat
         seller_tax_registrations = []
         if not self._cii_is_vat_void(supplier_vat):
@@ -506,6 +508,7 @@ class AccountEdiCii(models.AbstractModel):
         return self._cii_get_partner_trade_party_node(vals, {
             'gln': supplier.global_location_number or (supplier.routing_endpoint if supplier.routing_scheme == '0088' else None),
             'name': supplier.name,
+            'description': invoice.is_sale_document() and invoice.company_id.additional_legal_info,
             'partner_specified_legal_organization': legal_organization_val,
             'partner_specified_legal_organization_scheme': scheme_id,
             'contact_values': {
@@ -532,6 +535,7 @@ class AccountEdiCii(models.AbstractModel):
                 '_text': partner_values['gln'],
             }] if partner_values['gln'] else [],
             'ram:Name': {'_text': partner_values['name']},
+            'ram:Description': {'_text': partner_values.get('description')},
             'ram:SpecifiedLegalOrganization': {
                 'ram:ID': {
                     '_text': partner_values['partner_specified_legal_organization'],
@@ -590,6 +594,8 @@ class AccountEdiCii(models.AbstractModel):
         if siret := commercial_partner._get_additional_identifier('FR_SIRET'):
             scheme_id = "0002"
             legal_organization_val = siret[:9]
+        elif hrb := commercial_partner._get_additional_identifier('DE_HRB'):
+            legal_organization_val = hrb
         buyer_tax_registrations = []
         if not self._cii_is_vat_void(customer.vat):
             buyer_tax_registrations.append({'scheme': 'VA', 'value': customer.vat})

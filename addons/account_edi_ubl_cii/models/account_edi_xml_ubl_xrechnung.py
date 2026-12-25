@@ -116,6 +116,12 @@ class AccountEdiXmlUbl_De(models.AbstractModel):
                 },
             })
 
+    def _ubl_add_accounting_supplier_party_legal_entity_nodes(self, vals):
+        # EXTENDS account.edi.xml.ubl_bis3
+        super()._ubl_add_accounting_supplier_party_legal_entity_nodes(vals)
+        for node in vals['party_node']['cac:PartyLegalEntity']:
+            node['cbc:CompanyLegalForm'] = {'_text': vals['company'].additional_legal_info}
+
     def _ubl_get_line_allowance_charge_discount_node(self, vals, discount_values):
         # EXTENDS account.edi.xml.ubl_bis3
         discount_node = super()._ubl_get_line_allowance_charge_discount_node(vals, discount_values)
