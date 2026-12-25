@@ -1,0 +1,14 @@
+<odoo>
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.account_edi_ubl_cii</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="account.view_company_form"/>
+        <field name="arch" type="xml">
+            <div name="identifiers" position="after">
+                <field name="additional_legal_info"
+                       placeholder="e.g. Registered office: Berlin, Register court: Charlottenburg, Managing director: Erika Mustermann"
+                       invisible="country_code not in ('DE', 'FR')"/>
+            </div>
+        </field>
+    </record>
+</odoo>

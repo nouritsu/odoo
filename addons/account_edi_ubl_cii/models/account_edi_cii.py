@@ -508,6 +508,7 @@ class AccountEdiCii(models.AbstractModel):
         return self._cii_get_partner_trade_party_node(vals, {
             'gln': supplier.global_location_number or (supplier.routing_endpoint if supplier.routing_scheme == '0088' else None),
             'name': supplier.name,
+            'description': invoice.is_sale_document() and invoice.company_id.additional_legal_info,
             'partner_specified_legal_organization': legal_organization_val,
             'partner_specified_legal_organization_scheme': scheme_id,
             'contact_values': {
@@ -534,6 +535,7 @@ class AccountEdiCii(models.AbstractModel):
                 '_text': partner_values['gln'],
             }] if partner_values['gln'] else [],
             'ram:Name': {'_text': partner_values['name']},
+            'ram:Description': {'_text': partner_values.get('description')},
             'ram:SpecifiedLegalOrganization': {
                 'ram:ID': {
                     '_text': partner_values['partner_specified_legal_organization'],

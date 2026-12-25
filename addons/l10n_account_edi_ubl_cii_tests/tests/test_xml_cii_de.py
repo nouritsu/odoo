@@ -123,3 +123,35 @@ class TestCIIDE(TestUBLCommon):
             with self.subTest(party=party):
                 node = tree.find(f'.//{{*}}{party}/{{*}}SpecifiedLegalOrganization/{{*}}ID')
                 self.assertEqual((node.text, node.get('schemeID')), (expected, None))
+
+    def test_additional_legal_info(self):
+        """ The legal information of the company is exported as BT-33, only when the company is the seller. """
+        company = self.company_data['company']
+        legal_info = "Sitz der Gesellschaft: Berlin\nAmtsgericht Charlottenburg\nGeschäftsführerin: Erika Mustermann"
+        invoice, bill = (
+            self._create_invoice_one_line(
+                move_type=move_type,
+                partner_id=self.de_partner,
+                company_id=company,
+                price_unit=100.0,
+                tax_ids=tax,
+                post=True,
+            )
+            for move_type, tax in (('out_invoice', company.account_sale_tax_id), ('in_invoice', company.account_purchase_tax_id))
+        )
+
+        cii_path = '{*}SupplyChainTradeTransaction/{*}ApplicableHeaderTradeAgreement/{*}SellerTradeParty/{*}Description'
+        ubl_path = '{*}AccountingSupplierParty/{*}Party/{*}PartyLegalEntity/{*}CompanyLegalForm'
+        cases = [
+            # (move, format, path, additional_legal_info, expected)
+            (invoice, 'account.edi.xml.cii', cii_path, legal_info, [legal_info]),
+            (invoice, 'account.edi.xml.cii', cii_path, False, []),
+            (bill, 'account.edi.xml.cii', cii_path, legal_info, []),
+            (invoice, 'account.edi.xml.ubl_de', ubl_path, legal_info, [legal_info]),
+            (invoice, 'account.edi.xml.ubl_de', ubl_path, False, []),
+        ]
+        for move, edi_format, path, info, expected in cases:
+            with self.subTest(move_type=move.move_type, edi_format=edi_format, additional_legal_info=info):
+                company.additional_legal_info = info
+                tree = etree.fromstring(self.env[edi_format]._export_invoice(move)[0])
+                self.assertEqual([node.text for node in tree.findall(path)], expected)

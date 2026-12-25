@@ -21,6 +21,7 @@ respectively. UBL Bis 3 is only available for companies which country is present
         'data/ir_config_parameter_data.xml',
         'views/account_tax_views.xml',
         'views/account_move_views.xml',
+        'views/res_company_views.xml',
         'views/res_partner_views.xml',
         'views/uom_uom_views.xml',
         'report/account_edi_ubl_cii_report_templates.xml',

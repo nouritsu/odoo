@@ -79,6 +79,7 @@ PartnerParty = {
     'ram:ID': {},
     'ram:GlobalID': {},
     'ram:Name': {},
+    'ram:Description': {},
     'ram:SpecifiedLegalOrganization': {
         'ram:ID': {},
     },
