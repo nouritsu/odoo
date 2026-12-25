@@ -105,3 +105,21 @@ class TestCIIDE(TestUBLCommon):
             with self.subTest(invoice=invoice, vat=vat, l10n_de_stnr=stnr):
                 invoice.company_id.write({'vat': vat, 'l10n_de_stnr': stnr})
                 self.assertEqual(self._get_seller_tax_registrations(invoice), expected)
+
+    def test_commercial_register_number(self):
+        """ The HRB is exported without schemeID: ISO 6523 has no code for the German commercial register. """
+        self.company_data['company'].partner_id._set_additional_identifier('DE_HRB', 'HRB 12345 B')
+        self.de_partner._set_additional_identifier('DE_HRB', 'HRB 67890')
+        invoice = self._create_invoice_one_line(
+            partner_id=self.de_partner,
+            company_id=self.company_data['company'],
+            price_unit=100.0,
+            tax_ids=self.company_data['company'].account_sale_tax_id,
+            post=True,
+        )
+
+        tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
+        for party, expected in (('SellerTradeParty', 'HRB 12345 B'), ('BuyerTradeParty', 'HRB 67890')):
+            with self.subTest(party=party):
+                node = tree.find(f'.//{{*}}{party}/{{*}}SpecifiedLegalOrganization/{{*}}ID')
+                self.assertEqual((node.text, node.get('schemeID')), (expected, None))
